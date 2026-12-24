@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en" style="--font:'Noto Sans'">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>tg-topicbridge guide</title>
+<meta name="description" content="An open-source support bot that lets your team answer every customer from one Telegram group. Interactive demo and setup guide.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;700;900&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/theme.js"></script></head>
+<body>
+<header class="band hero"><div class="in">
+<div class="lang"><a href="../zh-TW/" lang="zh-TW">繁體中文</a><a href="../zh-CN/" lang="zh-CN">简体中文</a><a href="../en/" lang="en" aria-current="page">English</a><a href="../ja/" lang="ja">日本語</a></div>
+<h1>Answer every customer from one Telegram group</h1>
+<p>tg-topicbridge is a free, open-source support bot. Each customer who messages the bot gets a topic in your group. Your team replies there and the customer gets the answer. It runs on Cloudflare Workers, so there is no server to rent.</p>
+<div class="demo">
+<section class="win" aria-label="What the customer sees">
+<div class="bar"><span class="av" style="--a:#6fc6f5;--b:#2f8fd8" aria-hidden="true">S</span><div><b>Shop Support</b><small>bot · what the customer sees</small></div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v.01M12 12v.01M12 19v.01"/></svg></div>
+<div class="log" id="ulog" aria-live="polite"></div>
+<form id="uform"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11l-8.500 8.500a5 5 0 0 1-7-7L13 4a3.400 3.400 0 0 1 5 5l-8.500 8.500a1.700 1.700 0 0 1-2.500-2.500L15 7"/></svg><input id="uin" aria-label="Write as the customer" placeholder="Write as the customer…" autocomplete="off"><button aria-label="Send"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20.500V14l9-2-9-2V3.500L22 12z"/></svg></button></form>
+</section>
+<section class="win" aria-label="What the support group sees">
+<div class="bar"><span class="av" style="--a:#ffb36b;--b:#ee7b3a" aria-hidden="true">T</span><div><b>Support Team</b><small>3 members · what your team sees</small></div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v.01M12 12v.01M12 19v.01"/></svg></div>
+<div class="main"><div class="topics" aria-hidden="true"><div class="on"><span class="av" style="--a:#f48fb1;--b:#d8578a" aria-hidden="true">M</span>Mia</div><div><span class="av" style="--a:#8fd17a;--b:#4fa648" aria-hidden="true">L</span>Leo</div><div><span class="av" style="--a:#b79af0;--b:#7d5cd1" aria-hidden="true">E</span>Emma</div></div>
+<div class="col"><div class="pin"><i></i><div><b>Pinned message</b><span>👤 User information · UID: 123456789 · ✅ Active</span></div></div><div class="log" id="slog" aria-live="polite"></div></div></div>
+<form id="sform"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11l-8.500 8.500a5 5 0 0 1-7-7L13 4a3.400 3.400 0 0 1 5 5l-8.500 8.500a1.700 1.700 0 0 1-2.500-2.500L15 7"/></svg><input id="sin" aria-label="Write as the team" placeholder="Reply to Mia, or type /help" autocomplete="off"><button aria-label="Send"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20.500V14l9-2-9-2V3.500L22 12z"/></svg></button></form>
+</section>
+</div>
+<div class="try"><button data-s="u" data-t="Can I change the delivery address?">Customer asks</button><button data-s="s" data-t="Sure, please send me the new one.">Team replies</button><button data-s="s" data-t="/note Regular customer, handle first">Internal note</button><button data-s="s" data-t="/close">End chat</button><button data-s="s" data-t="/ban">Block</button><button data-s="s" data-t="/unban">Unblock</button><small>A simulation with sample messages. Nothing is sent to Telegram.</small></div>
+</div></header>
+
+<nav aria-label="Sections"><div class="scroll"><a href="#how">How it works</a><a href="#setup">Set up</a><a href="#daily">Daily use</a><a href="#edit">Edit and delete</a><a href="#safe">Security</a><a href="#fix">Troubleshooting</a><a href="#limits">Limits</a></div></nav>
+
+<main>
+<section class="band" id="how"><div class="in">
+<h2>One customer, one topic</h2>
+<div class="flow">
+<div><h3>The customer passes a check</h3><p>First-time customers tap a named picture, which keeps spam bots out. The first 5 messages they sent before the check are delivered afterwards.</p></div>
+<div><h3>The bot opens a topic</h3><p>A topic named after the customer appears in your group, with a user card pinned at the top.</p></div>
+<div><h3>Both sides stay in sync</h3><p>Text, pictures, albums and files are passed on, and replies and edits stay in sync. If something cannot be delivered, the sender is told.</p></div>
+</div>
+</div></section>
+
+<section class="band tint" id="setup"><div class="in">
+<h2>Set it up from your phone</h2>
+<p>All four steps happen in Telegram and your browser. No computer and no coding needed.</p>
+<div class="need"><div><b>Telegram account</b>Two are best: one as admin and one for testing</div><div><b>GitHub account</b>Free. It holds your copy of the code</div><div><b>Cloudflare account</b>The free plan is enough. The bot runs here</div></div>
+<p class="warn">By default every group member can reply to customers. Create a private group and invite only support staff.</p>
+
+<article class="step"><h3><span>Step 1</span>Create the bot and the group</h3><div>
+<ol><li>In Telegram, open <a href="https://t.me/BotFather">@BotFather</a>, send <code>/newbot</code> and follow the steps to get a <b>bot token</b>. It looks like <code>1234567890:AAExample-Token</code>. You need all of it: the number, the colon and everything after.</li>
+<li>Create a group and turn on <b>Topics</b> in the group settings, then save. Either layout works.</li>
+<li>Add the bot to the group as an admin who can <b>manage topics, delete messages and pin messages</b>.</li></ol>
+<p class="warn">The bot token is your bot’s password. Do not share it.</p></div></article>
+
+<article class="step"><h3><span>Step 2</span>Deploy with one click</h3><div>
+<p><a class="cta" href="https://deploy.workers.cloudflare.com/?url=https://github.com/HHH-Xyz/tg-topicbridge">Deploy to Cloudflare</a></p>
+<ol><li>Press the button above, sign in to Cloudflare and connect GitHub as shown.</li>
+<li>Fill in two values and leave the rest as it is:</li></ol>
+<table class="stack"><thead><tr><th>Name</th><th>What to enter</th></tr></thead><tbody>
+<tr><td><code>BOT_TOKEN</code></td><td>The bot token from step 1</td></tr>
+<tr><td><code>ADMIN_KEY</code></td><td>A password you make up, <b>at least 12 characters</b> long. You need it to sign in to the settings page</td></tr></tbody></table>
+<ol start="3"><li>Press deploy and wait a few minutes.</li><li>When it is done, open your bot’s address, which ends in <code>workers.dev</code>.</li></ol>
+<p class="warn">The settings page has a public address. Use a password manager to create and save a random password of 20 or more characters. Anyone who knows it can send your customers’ messages to another group.</p></div></article>
+
+<article class="step"><h3><span>Step 3</span>Activate it on the web</h3><div>
+<img class="shot" src="setup.png" alt="Settings page with a list of checks and fields such as the group ID and shop name" width="520" height="1133">
+<ol><li>Sign in to the page you just opened with your admin password.</li>
+<li>Press <b>Save and activate</b> at the bottom once to connect the bot to Telegram.</li>
+<li>Send <code>/id</code> in your support group. The bot replies with the group ID. Tap it to copy.</li>
+<li>Paste the group ID into the page, add your shop name and welcome message, and press <b>Save and activate</b> again.</li>
+<li>Check that every line under “Status” shows ✅. Fix anything marked ❌ and press the button again.</li></ol></div></article>
+
+<article class="step"><h3><span>Step 4</span>Test it</h3><div>
+<p>Message the bot from an account that is <b>not a group admin</b>, tap the right picture, then send a message. It works if a new topic appears in the group.</p>
+<p>By default the bot uses a built-in <b>picture check</b>. It asks, for example, “Tap the cat”, and the customer passes by tapping the right picture in the chat. There is nothing to sign up for or set up.</p>
+<details id="turnstile" open><summary>Use Cloudflare Turnstile instead (optional)</summary><p>Turnstile is Cloudflare’s free human check, and usually stronger than the picture check. Customers open one extra page. Most pass automatically, and some need to tick a box. First, get two keys:</p>
+<ol><li>Open the <a href="https://dash.cloudflare.com/?to=/:account/turnstile">Turnstile page on Cloudflare</a> and sign in with the account that runs your bot.</li>
+<li>Press <b>Add widget</b>.</li>
+<li>Enter any <b>Widget name</b>, such as “Support bot”. If you see a <b>Region</b> option, choose <b>Rest of World</b>.</li>
+<li>Under <b>Hostname management</b>, add your bot’s domain. It is the part of the settings page address between <code>https://</code> and <code>/setup</code>, such as <code>tg-topicbridge.your-subdomain.workers.dev</code>.</li>
+<li>Set <b>Widget mode</b> to <b>Managed</b> and press <b>Create</b>.</li>
+<li>Copy both the <b>Site Key</b> and the <b>Secret Key</b> shown on the page.</li>
+<li>On your bot’s settings page, paste both keys under “Verification”, set the method to “Automatic” and press <b>Save and activate</b>.</li></ol>
+<p class="warn">Treat the Secret Key like a password and do not share it. To go back, set the method to “Picture check” on the settings page.</p></details>
+<details><summary>Deploy from the command line</summary><p>The README on GitHub covers the command line and fork methods.</p></details></div></article>
+</div></section>
+
+<section class="band" id="daily"><div class="in">
+<h2>Daily use: just reply in the topic</h2>
+<p>Text that starts with <code>/</code> is never sent to the customer, even if you mistype a command. Only group admins can use commands.</p>
+<div class="two">
+<div><h3>In a customer’s topic</h3><table><tbody>
+<tr><td><code>/help</code></td><td>Show the menu and shortcut buttons</td></tr>
+<tr><td><code>/who</code></td><td>Show user information</td></tr>
+<tr><td><code>/note text</code></td><td>Internal note</td></tr>
+<tr><td><code>/notes</code></td><td>Show notes</td></tr>
+<tr><td><code>/ban</code> <code>/unban</code></td><td>Block or unblock</td></tr>
+<tr><td><code>/del</code></td><td>Send as a reply to a staff message to delete it on both sides</td></tr>
+<tr><td><code>/close</code> <code>/open</code></td><td>End the chat and tell the customer, or reopen it. It also reopens when they write again</td></tr>
+<tr><td><code>/trust</code></td><td>Trust the user: no check and no rate limit</td></tr>
+<tr><td><code>/clearverify</code></td><td>Require verification again and remove trust</td></tr>
+<tr><td><code>/clear</code></td><td>After you confirm, delete and recreate the topic, and remove recent replies from the customer’s chat where possible. Notes are kept.</td></tr></tbody></table></div>
+<div><h3>Admins, in a private chat with the bot</h3><table><tbody>
+<tr><td><code>/who UID</code></td><td>Look up any user</td></tr>
+<tr><td><code>/ban UID</code> <code>/unban UID</code></td><td>Block or unblock</td></tr>
+<tr><td><code>/trust UID</code></td><td>Trust a user</td></tr>
+<tr><td><code>/send UID text</code></td><td>Send a message to a user</td></tr>
+<tr><td><code>/stats</code></td><td>Show statistics</td></tr>
+<tr><td><code>/cleanup</code></td><td>Clean up deleted topics</td></tr></tbody></table>
+<p>The UID is the customer’s numeric Telegram ID, shown in brackets in the topic name.</p></div>
+</div>
+<div class="figs"><figure><img src="verify.png" alt="After the right tap, the earlier message is passed on" width="440" height="328" loading="lazy"><figcaption>After the right tap, the earlier message is passed on</figcaption></figure><figure><img src="card.png" alt="User card with quick buttons" width="440" height="483" loading="lazy"><figcaption>User card with quick buttons</figcaption></figure><figure><img src="notes.png" alt="Internal notes, hidden from the customer" width="440" height="377" loading="lazy"><figcaption>Internal notes, hidden from the customer</figcaption></figure></div>
+<p><small>These are illustrations. Names, IDs and codes are made up.</small></p>
+<p class="warn">Without a staff list, every member of the group can reply to customers, not only admins, so invite only your team. Also turn off “Remain anonymous” for admins, or their messages will not reach the customer.</p>
+</div></section>
+
+<section class="band tint" id="edit"><div class="in">
+<h2>Sent the wrong thing? Edit it, or use /del</h2>
+<div class="two">
+<div><h3>To correct it, edit the message</h3><p>Text, photos and photo captions update in place for 30 days. For videos, files and other media, replacing the attachment or clearing the caption may send a new message or leave the original in place.</p></div>
+<div><h3>To take it back, reply with /del</h3><p>Reply to the message with <code>/del</code>. It is deleted for the customer and in the topic. This works for 48 hours, and only for group admins.</p></div>
+</div>
+<div class="figs"><figure><img src="del.png" alt="Reply to the message with /del and the original disappears on both sides" width="440" height="251" loading="lazy"><figcaption>Reply to the message with /del and the original disappears on both sides</figcaption></figure><figure><img src="clear.png" alt="Clearing asks you to confirm" width="440" height="300" loading="lazy"><figcaption>Clearing asks you to confirm</figcaption></figure></div>
+<p class="warn">Do not use Telegram’s own delete. That only removes the message from the group, and <b>the customer still sees it</b>. The customer may also have read it before you fix it.</p>
+<table class="stack"><thead><tr><th>Action</th><th>Result</th></tr></thead><tbody>
+<tr><td><b>You edit a reply</b></td><td>It updates for the customer</td></tr>
+<tr><td><b>You use /del</b></td><td>Deleted on both sides</td></tr>
+<tr><td><b>You delete a message yourself</b></td><td>Gone from the group only. The customer still sees it</td></tr>
+<tr><td><b>The customer edits a message</b></td><td>It updates in the topic. The original text is not kept</td></tr>
+<tr><td><b>The customer deletes a message</b></td><td>It stays in the topic</td></tr></tbody></table>
+<p>Deletions cannot sync because Telegram does not tell bots about them.</p>
+</div></section>
+
+<section class="band" id="safe"><div class="in">
+<h2>Protect the settings page with your Telegram account</h2>
+<p>This is optional. Once set, only the Telegram accounts you list can get the single-use code for step two. You can list several people.</p>
+<ol><li>Deploy and activate first. Send <code>/myid</code> to your bot privately and note your numeric ID.</li>
+<li>In the Worker’s settings on Cloudflare, add <code>SETUP_ADMIN_IDS</code> under <b>Variables and Secrets</b>. Separate several IDs with commas.</li>
+<li>To sign in, enter the admin password, send <code>/admin</code> to the bot privately, and paste the whole code into the page.</li></ol>
+<div class="figs"><figure><img src="password-step.svg" alt="Step 1: Enter the admin password" width="760" height="470" loading="lazy"><figcaption>Step 1: Enter the admin password</figcaption></figure><figure><img src="second-step.svg" alt="Step 2: Get a one-time code from an approved Telegram account" width="760" height="470" loading="lazy"><figcaption>Step 2: Get a one-time code from an approved Telegram account</figcaption></figure><figure><img src="code.png" alt="Only listed accounts get a code" width="440" height="229" loading="lazy"><figcaption>Only listed accounts get a code</figcaption></figure><figure><img src="maintenance.png" alt="“Maintenance” at the bottom of the settings page" width="488" height="441" loading="lazy"><figcaption>“Maintenance” at the bottom of the settings page</figcaption></figure></div>
+<p class="warn">You can also set <code>SUPPORT_STAFF_IDS</code> so only listed staff can reply. It does not hide anything: everyone who can open a topic still sees the chat.</p>
+<p>For password recovery, changing phones, resetting, pausing and permanent removal, read the <a href="operations.html">administration guide</a>.</p>
+</div></section>
+
+<section class="band tint" id="fix"><div class="in">
+<h2>Troubleshooting</h2>
+<p>First open your bot’s address and sign in. Anything marked ❌ under “Status” is usually the cause.</p>
+<details open><summary>A customer wrote, but no topic appeared</summary><p>Check that Topics is on, that the bot is an admin who can manage topics, and that the group ID is right. The ID can change when you turn on Topics, so send <code>/id</code> again.</p></details>
+<details><summary>/id gets no answer</summary><p>Press “Save and activate” on the settings page first.</p></details>
+<details><summary>The Turnstile check does not appear</summary><p>Check that the Turnstile hostname matches your bot’s domain and that the Site Key is right. You can also switch the method to “Picture check” on the settings page.</p></details>
+<details><summary>I forgot the admin password</summary><p>Set <code>ADMIN_KEY</code> again under <b>Variables and Secrets</b> in the Worker’s settings on Cloudflare. A new password does not lift a lockout, so wait for the countdown.</p></details>
+<details><summary>I see the admin console when I message the bot</summary><p>Group admins get the admin menu when they send commands. Test with an account that is not an admin.</p></details>
+<details><summary>My bot token leaked</summary><p>Send <code>/revoke</code> to @BotFather for a new one, update <code>BOT_TOKEN</code> on Cloudflare, then press “Save and activate” again.</p></details>
+<details><summary>Still stuck</summary><p>Open the Worker’s Logs on Cloudflare and send another message to see the error.</p></details>
+</div></section>
+
+<section class="band" id="limits"><div class="in">
+<h2>The free plan suits most small shops</h2>
+<div class="nums"><div><b>20 messages</b>a minute: Telegram’s limit for a bot in one group</div><div><b>About 6,000</b>messages a day, both ways (estimate)</div><div><b>About 330</b>new customers a day (estimate)</div></div>
+<p>The two estimates are independent. Verification, albums and retries affect actual usage.</p>
+<p>The daily figures are estimates, not load tests. Messages assume 100,000 Durable Objects rows written a day at about 15 each. New customers assume 1,000 KV writes a day at about 3 each. Your whole Cloudflare account shares these allowances. You will usually reach 20 messages a minute first. When all customers together go over it, the bot waits and sends again within a few minutes. Only if that fails does it ask the customer to try later.</p>
+<ul><li>The records that link message numbers are kept for 30 days and then deleted. Edits and replies no longer sync for older messages.</li><li>If you change the support group, each customer gets a new topic there when they next write. Old conversations are not moved.</li><li>Messages travel through Telegram and stay in your support group. Customers’ Telegram IDs, language, first contact, verification and block status, message numbers and notes are stored in your own Cloudflare account. Tell your customers as your local law requires.</li></ul>
+<p>Sources, checked December 2026: <a href="https://developers.cloudflare.com/durable-objects/platform/pricing/">Durable Objects</a>, <a href="https://developers.cloudflare.com/kv/platform/pricing/">Workers KV</a>, <a href="https://core.telegram.org/bots/faq">Telegram Bot FAQ</a>.</p>
+</div></section>
+</main>
+<footer class="band"><div class="in"><p>tg-topicbridge is open source under the MIT License, free to use and change. It is independent and not affiliated with Telegram or Cloudflare.</p></div></footer>
+
+<script type="application/json" id="demo-text">{"from":"From Mia (123456789)","shop":"Shop Support","today":"Today","hi":"Welcome! Leave a message and we will reply soon.","ask":"Hi, where is my order?","ans":"Hello! It will arrive this afternoon.","banned":"You have been blocked and cannot contact support.","unknown":"Unknown command. The message was not sent to the customer. Send /help to see the commands.","noted":"📝 Note saved.","usage":"Usage: /note \u003ctext>","notes":"📝 Notes ({n})","empty":"No notes yet.","ban":"🚫 Blocked: {uid}","unban":"✅ Unblocked: {uid}","closed":"This conversation has ended. Thank you! Send a message any time to start again.","close":"🏁 Conversation ended. It reopens when the customer writes again.","help":"Try these:","only":"This command only works in the real bot."}</script>
+<script src="../assets/demo.js"></script>
+</body>
+</html>

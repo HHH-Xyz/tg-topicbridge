@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ja" style="--font:'Noto Sans JP'">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>tg-topicbridge ガイド</title>
+<meta name="description" content="Telegram グループから全員で返信できるオープンソースのサポート Bot。操作できるデモと設置ガイド。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/theme.js"></script></head>
+<body>
+<header class="band hero"><div class="in">
+<div class="lang"><a href="../zh-TW/" lang="zh-TW">繁體中文</a><a href="../zh-CN/" lang="zh-CN">简体中文</a><a href="../en/" lang="en">English</a><a href="../ja/" lang="ja" aria-current="page">日本語</a></div>
+<h1>Telegram グループで、すべてのお客様に返信</h1>
+<p>tg-topicbridge は無料でオープンソースのサポート Bot です。お客様が Bot に送ると、グループに専用のトピックができます。チームがトピックで返信すると、お客様に届きます。Cloudflare Workers で動くので、サーバーは不要です。</p>
+<div class="demo">
+<section class="win" aria-label="お客様の画面">
+<div class="bar"><span class="av" style="--a:#6fc6f5;--b:#2f8fd8" aria-hidden="true">店</span><div><b>ショップ窓口</b><small>bot · お客様の画面</small></div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v.01M12 12v.01M12 19v.01"/></svg></div>
+<div class="log" id="ulog" aria-live="polite"></div>
+<form id="uform"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11l-8.500 8.500a5 5 0 0 1-7-7L13 4a3.400 3.400 0 0 1 5 5l-8.500 8.500a1.700 1.700 0 0 1-2.500-2.500L15 7"/></svg><input id="uin" aria-label="お客様として入力" placeholder="お客様として入力…" autocomplete="off"><button aria-label="送信"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20.500V14l9-2-9-2V3.500L22 12z"/></svg></button></form>
+</section>
+<section class="win" aria-label="サポート用グループの画面">
+<div class="bar"><span class="av" style="--a:#ffb36b;--b:#ee7b3a" aria-hidden="true">サ</span><div><b>サポートチーム</b><small>メンバー 3 人 · チームの画面</small></div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v.01M12 12v.01M12 19v.01"/></svg></div>
+<div class="main"><div class="topics" aria-hidden="true"><div class="on"><span class="av" style="--a:#f48fb1;--b:#d8578a" aria-hidden="true">美</span>美咲</div><div><span class="av" style="--a:#8fd17a;--b:#4fa648" aria-hidden="true">健</span>健太</div><div><span class="av" style="--a:#b79af0;--b:#7d5cd1" aria-hidden="true">E</span>Emma</div></div>
+<div class="col"><div class="pin"><i></i><div><b>ピン留めメッセージ</b><span>👤 ユーザー情報　UID: 123456789　✅ 通常</span></div></div><div class="log" id="slog" aria-live="polite"></div></div></div>
+<form id="sform"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11l-8.500 8.500a5 5 0 0 1-7-7L13 4a3.400 3.400 0 0 1 5 5l-8.500 8.500a1.700 1.700 0 0 1-2.500-2.500L15 7"/></svg><input id="sin" aria-label="担当者として入力" placeholder="美咲さんに返信、または /help" autocomplete="off"><button aria-label="送信"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20.500V14l9-2-9-2V3.500L22 12z"/></svg></button></form>
+</section>
+</div>
+<div class="try"><button data-s="u" data-t="配送先を変更できますか？">お客様が質問</button><button data-s="s" data-t="はい、新しい住所をお送りください。">担当者が返信</button><button data-s="s" data-t="/note 常連のお客様、優先対応">社内メモ</button><button data-s="s" data-t="/close">対応終了</button><button data-s="s" data-t="/ban">ブロック</button><button data-s="s" data-t="/unban">ブロック解除</button><small>サンプルの会話を使った再現です。Telegram には送信されません。</small></div>
+</div></header>
+
+<nav aria-label="目次"><div class="scroll"><a href="#how">仕組み</a><a href="#setup">設置</a><a href="#daily">日々の使い方</a><a href="#edit">編集と削除</a><a href="#safe">安全な管理</a><a href="#fix">困ったとき</a><a href="#limits">制限</a></div></nav>
+
+<main>
+<section class="band" id="how"><div class="in">
+<h2>お客様ごとに 1 つのトピック</h2>
+<div class="flow">
+<div><h3>最初に確認</h3><p>初めてのお客様は指定された絵をタップします。迷惑 Bot を防ぐためです。確認前のメッセージは、確認後に最初の 5 件まで自動で転送します。</p></div>
+<div><h3>Bot がトピックを作成</h3><p>お客様の名前のトピックがグループにでき、ユーザー情報がピン留めされます。</p></div>
+<div><h3>双方向で同期</h3><p>テキスト、画像、アルバム、ファイルを転送し、返信と編集も同期します。届かないときは送った側に知らせます。</p></div>
+</div>
+</div></section>
+
+<section class="band tint" id="setup"><div class="in">
+<h2>スマートフォンだけで設置</h2>
+<p>4 つの手順はすべて Telegram とブラウザーで完了します。パソコンもプログラミングも不要です。</p>
+<div class="need"><div><b>Telegram アカウント</b>管理者用とテスト用の 2 つがあると便利</div><div><b>GitHub アカウント</b>無料。自分用のコードを保管します</div><div><b>Cloudflare アカウント</b>無料プランで十分。Bot はここで動きます</div></div>
+<p class="warn">標準ではグループの全員がお客様に返信できます。非公開グループを作成し、担当者だけを招待してください。</p>
+
+<article class="step"><h3><span>手順 1</span>Bot とグループを作る</h3><div>
+<ol><li>Telegram で <a href="https://t.me/BotFather">@BotFather</a> を開き、<code>/newbot</code> と送って、案内に沿って <b>Bot Token</b> を取得します。<code>1234567890:AAExample-Token</code> のような形で、数字、コロン、その後ろまですべて必要です。</li>
+<li>グループを作り、グループの設定で<b>トピック</b>を有効にして保存します。レイアウトはどちらでも構いません。</li>
+<li>Bot をグループに追加して管理者にし、<b>トピックの管理、メッセージの削除、メッセージのピン留め</b>を許可します。</li></ol>
+<p class="warn">Bot Token は Bot のパスワードです。人に教えないでください。</p></div></article>
+
+<article class="step"><h3><span>手順 2</span>ワンクリックでデプロイ</h3><div>
+<p><a class="cta" href="https://deploy.workers.cloudflare.com/?url=https://github.com/HHH-Xyz/tg-topicbridge">Cloudflare にデプロイ</a></p>
+<ol><li>上のボタンを押し、Cloudflare にログインして、画面に沿って GitHub と接続します。</li>
+<li>2 つの値を入力します。ほかの項目はそのままで構いません：</li></ol>
+<table class="stack"><thead><tr><th>名前</th><th>入力する内容</th></tr></thead><tbody>
+<tr><td><code>BOT_TOKEN</code></td><td>手順 1 の Bot Token</td></tr>
+<tr><td><code>ADMIN_KEY</code></td><td>自分で決める <b>12 文字以上</b>の管理パスワード。設定ページのログインに使います</td></tr></tbody></table>
+<ol start="3"><li>デプロイを押して数分待ちます。</li><li>完了したら、<code>workers.dev</code> で終わる Bot のアドレスを開きます。</li></ol>
+<p class="warn">設定ページのアドレスは公開されています。パスワード管理ツールで 20 文字以上のランダムなパスワードを作って保存してください。このパスワードを知っている人は、お客様のメッセージを別のグループに転送できます。</p></div></article>
+
+<article class="step"><h3><span>手順 3</span>Web で有効にする</h3><div>
+<img class="shot" src="setup.png" alt="確認項目の一覧と、グループの ID や店名などの入力欄がある設定ページ" width="520" height="1133">
+<ol><li>開いたページに管理パスワードでログインします。</li>
+<li>一番下の<b>保存して有効にする</b>を 1 回押し、Bot を Telegram に接続します。</li>
+<li>サポート用グループで <code>/id</code> と送ると、Bot がグループの ID を返します。タップするとコピーできます。</li>
+<li>グループの ID をページに貼り付け、店名とあいさつ文も入力して、もう一度<b>保存して有効にする</b>を押します。</li>
+<li>「現在の状態」がすべて ✅ か確認します。❌ の項目は、内容に沿って直してからもう一度押します。</li></ol></div></article>
+
+<article class="step"><h3><span>手順 4</span>試す</h3><div>
+<p><b>グループの管理者ではない</b>アカウントから Bot に送り、正しい絵をタップしてからメッセージを送ります。グループに新しいトピックができれば成功です。</p>
+<p>標準では、内蔵の<b>絵を選ぶ</b>確認を使います。Bot が「猫をタップしてください」のように出題し、お客様がチャット内で正しい絵をタップすると完了です。申し込みも設定も不要です。</p>
+<details id="turnstile" open><summary>Cloudflare Turnstile を使う場合（任意）</summary><p>Turnstile は Cloudflare の無料の本人確認で、通常は絵を選ぶ方式より強力です。お客様は確認ページを 1 つ開きます。多くは自動で完了し、チェックを入れる場合もあります。まず 2 つのキーを取得します：</p>
+<ol><li><a href="https://dash.cloudflare.com/?to=/:account/turnstile">Cloudflare の Turnstile のページ</a>を開き、Bot をデプロイしたアカウントでログインします。</li>
+<li><b>Add widget</b>（ウィジェットを追加）を押します。</li>
+<li><b>Widget name</b> には「サポート Bot」など好きな名前を入力します。<b>Region</b> の項目があれば <b>Rest of World</b> を選びます。</li>
+<li><b>Hostname management</b> に Bot のドメインを追加します。設定ページのアドレスの <code>https://</code> と <code>/setup</code> の間の部分で、<code>tg-topicbridge.サブドメイン.workers.dev</code> のような形です。</li>
+<li><b>Widget mode</b> で <b>Managed</b> を選び、<b>Create</b> を押します。</li>
+<li>表示された <b>Site Key</b> と <b>Secret Key</b> を両方コピーします。</li>
+<li>Bot の設定ページの「確認」に 2 つのキーを貼り付け、確認方法を「自動」にして、<b>保存して有効にする</b>を押します。</li></ol>
+<p class="warn">Secret Key はパスワードと同じです。人に教えないでください。元に戻すには、設定ページで確認方法を「絵を選ぶ」に変えます。</p></details>
+<details><summary>コマンドラインでデプロイする場合</summary><p>GitHub の README に、コマンドラインと Fork の手順があります。</p></details></div></article>
+</div></section>
+
+<section class="band" id="daily"><div class="in">
+<h2>日々の使い方：トピックで返信するだけ</h2>
+<p><code>/</code> で始まる文字は、コマンドを打ち間違えてもお客様に送信されません。コマンドはグループの管理者だけが使えます。</p>
+<div class="two">
+<div><h3>お客様のトピック内</h3><table><tbody>
+<tr><td><code>/help</code></td><td>メニューとボタンを表示</td></tr>
+<tr><td><code>/who</code></td><td>ユーザー情報を表示</td></tr>
+<tr><td><code>/note 内容</code></td><td>社内メモ</td></tr>
+<tr><td><code>/notes</code></td><td>メモを表示</td></tr>
+<tr><td><code>/ban</code> <code>/unban</code></td><td>ブロックと解除</td></tr>
+<tr><td><code>/del</code></td><td>担当者の返信に返信して送ると、両側から削除</td></tr>
+<tr><td><code>/close</code> <code>/open</code></td><td>対応を終了して通知、または再開。次のメッセージでも自動で再開</td></tr>
+<tr><td><code>/trust</code></td><td>信頼済みにして、確認と送信数の制限を免除</td></tr>
+<tr><td><code>/clearverify</code></td><td>もう一度確認を求め、信頼を取り消す</td></tr>
+<tr><td><code>/clear</code></td><td>確認後にトピックを削除して作り直し、お客様側の最近の返信もできる範囲で削除します。メモは残ります。</td></tr></tbody></table></div>
+<div><h3>管理者から Bot への個人チャット</h3><table><tbody>
+<tr><td><code>/who UID</code></td><td>ユーザーを調べる</td></tr>
+<tr><td><code>/ban UID</code> <code>/unban UID</code></td><td>ブロックと解除</td></tr>
+<tr><td><code>/trust UID</code></td><td>信頼済みにする</td></tr>
+<tr><td><code>/send UID 本文</code></td><td>ユーザーにメッセージを送る</td></tr>
+<tr><td><code>/stats</code></td><td>統計を表示</td></tr>
+<tr><td><code>/cleanup</code></td><td>削除済みのトピックを整理</td></tr></tbody></table>
+<p>UID はお客様の Telegram の数字の ID で、トピック名のかっこ内にあります。</p></div>
+</div>
+<div class="figs"><figure><img src="verify.png" alt="正しい絵を選ぶと、先のメッセージが転送されます" width="440" height="328" loading="lazy"><figcaption>正しい絵を選ぶと、先のメッセージが転送されます</figcaption></figure><figure><img src="card.png" alt="ユーザー情報とボタン" width="440" height="483" loading="lazy"><figcaption>ユーザー情報とボタン</figcaption></figure><figure><img src="notes.png" alt="内部メモ。お客様には見えません" width="440" height="355" loading="lazy"><figcaption>内部メモ。お客様には見えません</figcaption></figure></div>
+<p><small>画面は説明用です。名前、ID、コードは架空のものです。</small></p>
+<p class="warn">担当者リストを設定していない場合、管理者に限らず、グループの全メンバーがお客様に返信できます。担当者だけを招待してください。また「匿名の管理者」はオフにしてください。オンのままだと、メッセージがお客様に届きません。</p>
+</div></section>
+
+<section class="band tint" id="edit"><div class="in">
+<h2>間違えたら、編集か /del で取り消し</h2>
+<div class="two">
+<div><h3>内容を直す：そのまま編集</h3><p>30 日以内のテキスト、写真、写真のキャプションは、元のメッセージのまま更新されます。動画やファイルなどの差し替えやキャプションの削除では、新しいメッセージが届いたり元の添付ファイルが残ったりする場合があります。</p></div>
+<div><h3>取り消す：返信して /del</h3><p>間違えたメッセージに返信して <code>/del</code> と送ると、お客様側とトピックの両方から削除されます。48 時間以内のメッセージのみで、使えるのはグループの管理者だけです。</p></div>
+</div>
+<div class="figs"><figure><img src="del.png" alt="取り消すメッセージに /del と返信すると、両側から消えます" width="440" height="251" loading="lazy"><figcaption>取り消すメッセージに /del と返信すると、両側から消えます</figcaption></figure><figure><img src="clear.png" alt="空にする前に確認します" width="440" height="279" loading="lazy"><figcaption>空にする前に確認します</figcaption></figure></div>
+<p class="warn">Telegram の削除機能は使わないでください。グループから消えるだけで、<b>お客様には表示されたまま</b>です。直す前にお客様が読んでいる可能性もあります。</p>
+<table class="stack"><thead><tr><th>操作</th><th>結果</th></tr></thead><tbody>
+<tr><td><b>担当者が返信を編集</b></td><td>お客様側も更新</td></tr>
+<tr><td><b>担当者が /del を使用</b></td><td>両側から削除</td></tr>
+<tr><td><b>担当者が直接削除</b></td><td>グループからのみ消え、お客様には見えたまま</td></tr>
+<tr><td><b>お客様が編集</b></td><td>トピックも更新され、元の内容は見えなくなる</td></tr>
+<tr><td><b>お客様が削除</b></td><td>トピックには残る</td></tr></tbody></table>
+<p>削除が同期されないのは、Telegram が Bot に削除を知らせないためです。</p>
+</div></section>
+
+<section class="band" id="safe"><div class="in">
+<h2>管理画面を守る：パスワードの後に Telegram で確認</h2>
+<p>任意の機能です。設定すると、リストにある Telegram アカウントだけが 2 段階目の使い捨てコードを受け取れます。複数人を登録できます。</p>
+<ol><li>先にデプロイして有効にし、Bot に <code>/myid</code> と直接送って、自分の数字 ID を控えます。</li>
+<li>Cloudflare の Worker の設定にある <b>Variables and Secrets</b> で <code>SETUP_ADMIN_IDS</code> を追加し、ID を入力します。複数人は半角カンマで区切ります。</li>
+<li>ログイン時は管理パスワードを入力し、Bot に <code>/admin</code> と直接送って、届いたコード全体をページに貼り付けます。</li></ol>
+<div class="figs"><figure><img src="password-step.svg" alt="ステップ 1：管理パスワードを入力" width="760" height="470" loading="lazy"><figcaption>ステップ 1：管理パスワードを入力</figcaption></figure><figure><img src="second-step.svg" alt="ステップ 2：許可された Telegram アカウントでコードを取得" width="760" height="470" loading="lazy"><figcaption>ステップ 2：許可された Telegram アカウントでコードを取得</figcaption></figure><figure><img src="code.png" alt="リストのアカウントだけに届きます" width="440" height="229" loading="lazy"><figcaption>リストのアカウントだけに届きます</figcaption></figure><figure><img src="maintenance.png" alt="設定ページの一番下の「保守と停止」" width="488" height="441" loading="lazy"><figcaption>設定ページの一番下の「保守と停止」</figcaption></figure></div>
+<p class="warn"><code>SUPPORT_STAFF_IDS</code> を設定すると、リストの担当者だけが返信できます。内容は隠れないため、トピックを開ける人には会話が見えます。</p>
+<p>パスワード再設定、端末変更、初期化、一時停止、完全削除は<a href="operations.html">管理と復旧の手引き</a>を参照してください。</p>
+</div></section>
+
+<section class="band tint" id="fix"><div class="in">
+<h2>困ったとき</h2>
+<p>まず Bot のアドレスを開いてログインします。「現在の状態」の ❌ が、多くの場合の原因です。</p>
+<details open><summary>お客様が送ったのに、トピックができない</summary><p>トピックが有効か、Bot が「トピックの管理」権限を持つ管理者か、グループの ID が正しいかを確認します。トピックを有効にすると ID が変わることがあるため、もう一度 <code>/id</code> と送ってください。</p></details>
+<details><summary>/id に返事がない</summary><p>先に設定ページで「保存して有効にする」を押してください。</p></details>
+<details><summary>Turnstile の確認が表示されない</summary><p>Turnstile のホスト名が Bot のドメインと一致しているか、Site Key が正しいかを確認します。設定ページで確認方法を「絵を選ぶ」に変えることもできます。</p></details>
+<details><summary>管理パスワードを忘れた</summary><p>Cloudflare の Worker の設定にある <b>Variables and Secrets</b> で、<code>ADMIN_KEY</code> を設定し直します。変更してもロックはすぐには解除されないため、カウントダウンが終わるまでお待ちください。</p></details>
+<details><summary>Bot に送ると管理者メニューが表示される</summary><p>グループの管理者がコマンドを送ると表示されます。管理者ではないアカウントで試してください。</p></details>
+<details><summary>Bot Token が漏れた</summary><p>@BotFather に <code>/revoke</code> と送って新しいものに替え、Cloudflare の <code>BOT_TOKEN</code> を更新してから、「保存して有効にする」をもう一度押します。</p></details>
+<details><summary>それでも分からない</summary><p>Cloudflare でこの Worker のログ（Logs）を開き、もう一度メッセージを送るとエラーの内容が分かります。</p></details>
+</div></section>
+
+<section class="band" id="limits"><div class="in">
+<h2>小さなお店なら無料プランで十分</h2>
+<div class="nums"><div><b>20 件</b>1 分間に Bot が 1 つのグループに送れる上限（Telegram の規定）</div><div><b>約 6,000 件</b>1 日の双方向のメッセージ合計（試算）</div><div><b>約 330 人</b>1 日に対応できる新しいお客様（試算）</div></div>
+<p>2 つの数値は個別の試算です。認証、アルバム、再送の回数によって実際の使用量は変わります。</p>
+<p>1 日の数字は試算で、負荷試験はしていません。メッセージは Durable Objects の 1 日 100,000 行の書き込みを 1 件約 15 行、新しいお客様は KV の 1 日 1,000 回の書き込みを 1 人約 3 回として計算しています。無料枠は Cloudflare アカウント全体で共有されます。通常は 1 分 20 件の上限に最初に達します。全員の合計が超えると、Bot は待ってから数分以内に自動で再送し、それでも送れない場合だけお客様に後で試すよう案内します。</p>
+<ul><li>メッセージ番号の対応記録は 30 日間保存し、その後自動で削除します。それより古いメッセージの編集と返信は同期できません。</li><li>サポート用グループを変更すると、お客様が次に送ったときに新しいグループでトピックを作ります。以前の会話は移りません。</li><li>メッセージは Telegram を通じて送られ、サポート用グループに残ります。お客様の Telegram ID、言語、初回利用日時、確認とブロックの状態、メッセージ番号、メモは、ご自身の Cloudflare アカウントに保存されます。お住まいの地域の法令に従い、お客様にお知らせください。</li></ul>
+<p>出典（2026 年 12 月確認）：<a href="https://developers.cloudflare.com/durable-objects/platform/pricing/">Durable Objects</a>、<a href="https://developers.cloudflare.com/kv/platform/pricing/">Workers KV</a>、<a href="https://core.telegram.org/bots/faq">Telegram Bot FAQ</a></p>
+</div></section>
+</main>
+<footer class="band"><div class="in"><p>tg-topicbridge は MIT ライセンスのオープンソースで、自由に使用、変更できます。独立したプロジェクトで、Telegram や Cloudflare とは関係ありません。</p></div></footer>
+
+<script type="application/json" id="demo-text">{"from":"From 美咲 (123456789)","shop":"ショップ窓口","today":"今日","hi":"ようこそ！ご用件をお送りください。","ask":"注文した商品は今どこですか？","ans":"本日の午後にお届けします。","banned":"ブロックされているため、現在サポートに連絡できません。","unknown":"不明なコマンドです。お客様には送信されていません。/help で一覧を確認できます。","noted":"📝 メモを保存しました。","usage":"使い方：/note \u003c内容>","notes":"📝 メモ（{n} 件）","empty":"メモはまだありません。","ban":"🚫 ブロックしました：{uid}","unban":"✅ ブロックを解除しました：{uid}","closed":"今回の対応は終了しました。ありがとうございました。またご用の際は、メッセージを送ると再開できます。","close":"🏁 対応を終了しました。お客様がメッセージを送ると自動で再開します。","help":"デモで使えるコマンド：","only":"このコマンドは実際の Bot でのみ使えます。"}</script>
+<script src="../assets/demo.js"></script>
+</body>
+</html>

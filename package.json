@@ -1,0 +1,49 @@
+{
+	"name": "tg-topicbridge",
+	"version": "1.0.0",
+	"description": "Telegram support bot on Cloudflare Workers: one forum topic per customer",
+	"private": true,
+	"license": "MIT",
+	"type": "module",
+	"scripts": {
+		"deploy": "wrangler deploy",
+		"dev": "wrangler dev",
+		"test": "node --test",
+		"format": "prettier --write src test",
+		"docs:build": "node tools/theme.mjs && node tools/render-operations.mjs && node tools/render-security-figures.mjs && node tools/refresh-security-docs.mjs"
+	},
+	"engines": {
+		"node": ">=22.19.0"
+	},
+	"devDependencies": {
+		"miniflare": "^4.0.0",
+		"prettier": "^3.0.0",
+		"wrangler": "^4.63.0"
+	},
+	"overrides": {
+		"miniflare@^4.0.0": {
+			"sharp": "^0.35.5",
+			"undici": "^7.30.1",
+			"ws": "^8.23.1"
+		}
+	},
+	"cloudflare": {
+		"bindings": {
+			"BOT_TOKEN": {
+				"description": "Bot Token from [@BotFather](https://t.me/BotFather) ／ 向 @BotFather 取得的 Token"
+			},
+			"ADMIN_KEY": {
+				"description": "Make up a password of **at least 12 characters**. You need it to open the settings page. ／ 自訂一組**至少 12 個字**的管理密碼，部署後登入設定頁使用"
+			},
+			"SUPPORT_KV": {
+				"description": "Stores settings and topic index ／ 儲存設定與話題索引"
+			}
+		}
+	},
+	"prettier": {
+		"printWidth": 140,
+		"singleQuote": true,
+		"semi": true,
+		"useTabs": true
+	}
+}

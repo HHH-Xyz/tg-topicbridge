@@ -1,0 +1,18 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "tg-topicbridge",
+	"main": "src/index.js",
+	"compatibility_date": "2025-08-22",
+	"workers_dev": true,
+	"preview_urls": false,
+	// 重新部署時保留在 Cloudflare 控制台設定的變數
+	"keep_vars": true,
+
+	// 群組 ID、店名、語言等都在部署後的設定網頁修改，不用寫在這裡。
+	// id 是範例值：一鍵部署會自動換成新建的 KV；自行部署時請換成自己的。
+	"kv_namespaces": [{ "binding": "SUPPORT_KV", "id": "00000000000000000000000000000000" }],
+	"durable_objects": { "bindings": [{ "name": "USER_STATE", "class_name": "UserState" }] },
+	"migrations": [{ "tag": "v1", "new_sqlite_classes": ["UserState"] }],
+
+	"observability": { "enabled": true }
+}

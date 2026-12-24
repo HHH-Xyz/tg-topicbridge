@@ -1,0 +1,73 @@
+.ops {
+	display: grid;
+	grid-template-columns: minmax(220px, 0.32fr) minmax(0, 1fr);
+	gap: clamp(24px, 5vw, 64px);
+	align-items: start;
+}
+.toc {
+	position: sticky;
+	top: 16px;
+	padding: 20px;
+	background: var(--panel);
+	border: 1px solid var(--line);
+	border-radius: 16px;
+}
+.toc ol {
+	padding-left: 20px;
+	margin-bottom: 0;
+}
+.toc li {
+	margin-block: 8px;
+}
+.ops article {
+	min-width: 0;
+}
+.ops h2,
+.ops h3 {
+	margin-top: 40px;
+	scroll-margin-top: 20px;
+}
+.ops p,
+.ops li {
+	max-width: 74ch;
+}
+.ops li {
+	padding-block: 4px;
+}
+.ops blockquote,
+.ops .caution {
+	padding: 16px 20px;
+	border-inline-start: 4px solid var(--orange);
+	border-radius: 10px;
+	background: var(--panel);
+}
+.ops .table-wrap {
+	overflow-x: auto;
+	margin-block: 20px;
+}
+.ops table {
+	width: 100%;
+	border-collapse: collapse;
+	text-align: start;
+}
+.ops th,
+.ops td {
+	padding: 12px;
+	border: 1px solid var(--line);
+	vertical-align: top;
+}
+.ops th {
+	background: var(--panel);
+}
+.back {
+	display: inline-block;
+	margin-block: 10px;
+}
+@media (max-width: 780px) {
+	.ops {
+		grid-template-columns: 1fr;
+	}
+	.toc {
+		position: static;
+	}
+}

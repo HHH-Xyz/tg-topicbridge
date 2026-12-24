@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="zh-CN" style="--font:'Noto Sans SC'">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>tg-topicbridge 教程</title>
+<meta name="description" content="用 Telegram 群组回复所有客户的开源客服机器人，运行在 Cloudflare Workers。互动演示与部署教程。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/theme.js"></script></head>
+<body>
+<header class="band hero"><div class="in">
+<div class="lang"><a href="../zh-TW/" lang="zh-TW">繁體中文</a><a href="../zh-CN/" lang="zh-CN" aria-current="page">简体中文</a><a href="../en/" lang="en">English</a><a href="../ja/" lang="ja">日本語</a></div>
+<h1>用 Telegram 群组，一起回复所有客户</h1>
+<p>tg-topicbridge 是免费开源的客服机器人。客户私聊 Bot，你的群组就会出现他的专属话题；团队在话题里回复，客户就会收到。它运行在 Cloudflare Workers 上，不用自己租服务器。</p>
+<div class="demo">
+<section class="win" aria-label="客户看到的画面">
+<div class="bar"><span class="av" style="--a:#6fc6f5;--b:#2f8fd8" aria-hidden="true">店</span><div><b>小店客服</b><small>机器人 · 客户看到的画面</small></div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v.01M12 12v.01M12 19v.01"/></svg></div>
+<div class="log" id="ulog" aria-live="polite"></div>
+<form id="uform"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11l-8.500 8.500a5 5 0 0 1-7-7L13 4a3.400 3.400 0 0 1 5 5l-8.500 8.500a1.700 1.700 0 0 1-2.500-2.500L15 7"/></svg><input id="uin" aria-label="以客户身份输入" placeholder="以客户身份输入…" autocomplete="off"><button aria-label="发送"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20.500V14l9-2-9-2V3.500L22 12z"/></svg></button></form>
+</section>
+<section class="win" aria-label="客服群组看到的画面">
+<div class="bar"><span class="av" style="--a:#ffb36b;--b:#ee7b3a" aria-hidden="true">客</span><div><b>客服群组</b><small>3 位成员 · 团队看到的画面</small></div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v.01M12 12v.01M12 19v.01"/></svg></div>
+<div class="main"><div class="topics" aria-hidden="true"><div class="on"><span class="av" style="--a:#f48fb1;--b:#d8578a" aria-hidden="true">小</span>小美</div><div><span class="av" style="--a:#8fd17a;--b:#4fa648" aria-hidden="true">阿</span>阿德</div><div><span class="av" style="--a:#b79af0;--b:#7d5cd1" aria-hidden="true">E</span>Emma</div></div>
+<div class="col"><div class="pin"><i></i><div><b>置顶消息</b><span>👤 用户信息　UID: 123456789　✅ 正常</span></div></div><div class="log" id="slog" aria-live="polite"></div></div></div>
+<form id="sform"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11l-8.500 8.500a5 5 0 0 1-7-7L13 4a3.400 3.400 0 0 1 5 5l-8.500 8.500a1.700 1.700 0 0 1-2.500-2.500L15 7"/></svg><input id="sin" aria-label="以客服身份输入" placeholder="回复小美，或输入 /help" autocomplete="off"><button aria-label="发送"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20.500V14l9-2-9-2V3.500L22 12z"/></svg></button></form>
+</section>
+</div>
+<div class="try"><button data-s="u" data-t="请问可以改送货地址吗？">客户提问</button><button data-s="s" data-t="可以，请给我新地址。">客服回复</button><button data-s="s" data-t="/note 老客户，优先处理">写内部备注</button><button data-s="s" data-t="/close">结束对话</button><button data-s="s" data-t="/ban">封禁客户</button><button data-s="s" data-t="/unban">解除封禁</button><small>这是网页模拟，对话为示例，不会连到 Telegram。</small></div>
+</div></header>
+
+<nav aria-label="章节"><div class="scroll"><a href="#how">运作方式</a><a href="#setup">开始部署</a><a href="#daily">日常使用</a><a href="#edit">编辑与删除</a><a href="#safe">后台安全</a><a href="#fix">疑难解答</a><a href="#limits">额度与限制</a></div></nav>
+
+<main>
+<section class="band" id="how"><div class="in">
+<h2>一位客户，一个话题</h2>
+<div class="flow">
+<div><h3>客户先通过验证</h3><p>第一次使用时点选指定的图案，拦下垃圾消息机器人。验证前发的消息，通过后会自动补发前 5 条。</p></div>
+<div><h3>Bot 自动开话题</h3><p>群组里会出现以客户命名的话题，并置顶一张用户信息卡。</p></div>
+<div><h3>双向同步</h3><p>文字、图片、相册、文件都会转发，回复和编辑也会同步。送不到时，会通知发送的一方。</p></div>
+</div>
+</div></section>
+
+<section class="band tint" id="setup"><div class="in">
+<h2>用手机就能搭好</h2>
+<p>四个步骤都在 Telegram 和浏览器完成，不用电脑、不用写代码。</p>
+<div class="need"><div><b>Telegram 账号</b>最好两个，一个当管理员、一个测试</div><div><b>GitHub 账号</b>免费，用来存放你的那份代码</div><div><b>Cloudflare 账号</b>免费方案即可，Bot 会在这里运行</div></div>
+<p class="warn">默认群组所有成员都能回复客户。请建立私密群组，只邀请客服人员。</p>
+
+<article class="step"><h3><span>步骤 1</span>创建 Bot 和客服群组</h3><div>
+<ol><li>在 Telegram 找 <a href="https://t.me/BotFather">@BotFather</a>，发送 <code>/newbot</code>，按指示获取 <b>Bot Token</b>。它像这样：<code>1234567890:AAExample-Token</code>，数字、冒号和后面整串都要。</li>
+<li>创建一个群组，在群组设置的“话题”中打开<b>启用话题</b>，再点保存。布局选“标签页”或“列表”都可以。</li>
+<li>把 Bot 加入群组并设为管理员，开启<b>管理话题、删除消息、置顶消息</b>三项权限。</li></ol>
+<p class="warn">Bot Token 等同 Bot 的密码，不要发给别人。</p></div></article>
+
+<article class="step"><h3><span>步骤 2</span>一键部署</h3><div>
+<p><a class="cta" href="https://deploy.workers.cloudflare.com/?url=https://github.com/HHH-Xyz/tg-topicbridge">部署到 Cloudflare</a></p>
+<ol><li>点击上面的按钮，登录 Cloudflare，再按画面连接 GitHub。</li>
+<li>填入两个值，其他栏位不用改：</li></ol>
+<table class="stack"><thead><tr><th>名称</th><th>要填什么</th></tr></thead><tbody>
+<tr><td><code>BOT_TOKEN</code></td><td>步骤 1 拿到的 Bot Token</td></tr>
+<tr><td><code>ADMIN_KEY</code></td><td>自己想一组<b>至少 12 个字符</b>的管理密码，等一下登录设置网页要用</td></tr></tbody></table>
+<ol start="3"><li>点击部署，等几分钟。</li><li>完成后打开 Bot 的网址，结尾是 <code>workers.dev</code>。</li></ol>
+<p class="warn">设置网页的网址是公开的，请用密码管理工具生成 20 个字符以上的随机密码并存起来。知道这组密码的人，可以把客户的消息转到别的群组。</p></div></article>
+
+<article class="step"><h3><span>步骤 3</span>在网页上启用</h3><div>
+<img class="shot" src="setup.png" alt="设置网页，列出各项检查结果和群组 ID、店名等栏位" width="520" height="1133">
+<ol><li>在刚才打开的网页输入管理密码登录。</li>
+<li>先点一次最下面的<b>保存并启用</b>，让 Bot 连上 Telegram。</li>
+<li>到客服群组发送 <code>/id</code>，Bot 会回复群组 ID。点一下就能复制。</li>
+<li>把群组 ID 粘贴到网页，顺便填店名和欢迎语，再点一次<b>保存并启用</b>。</li>
+<li>确认“当前状态”全部是 ✅。有 ❌ 的项目，按文字修正后再点一次。</li></ol></div></article>
+
+<article class="step"><h3><span>步骤 4</span>测试</h3><div>
+<p>用<b>不是群组管理员</b>的账号私聊 Bot，点选正确的图案完成验证，再发一条消息。群组里出现新话题就成功了。</p>
+<p>目前用的是内置的<b>点图案</b>验证：Bot 出题，例如“请点击猫”，客户在对话里点对就通过。不用申请、不用设置。</p>
+<details id="turnstile" open><summary>想改用 Cloudflare Turnstile 验证（选用）</summary><p>Turnstile 是 Cloudflare 的免费真人验证，防护通常比点图案强。客户会多打开一个验证页，多半会自动通过，有时需要勾选一下。先获取两组密钥：</p>
+<ol><li>打开 <a href="https://dash.cloudflare.com/?to=/:account/turnstile">Cloudflare 的 Turnstile 页面</a>，用部署 Bot 的同一个账号登录。</li>
+<li>点击 <b>Add widget</b>（添加小组件）。</li>
+<li><b>Widget name</b> 随意取，例如“客服 Bot”。如果有 <b>Region</b> 选项，选 <b>Rest of World</b>。</li>
+<li><b>Hostname management</b> 加入 Bot 的域名，也就是设置网页网址中 <code>https://</code> 和 <code>/setup</code> 之间的那段，例如 <code>tg-topicbridge.你的子域名.workers.dev</code>。</li>
+<li><b>Widget mode</b> 选 <b>Managed</b>，再点击 <b>Create</b>。</li>
+<li>画面会显示 <b>Site Key</b> 和 <b>Secret Key</b>，两个都复制。</li>
+<li>回到 Bot 的设置网页，在“验证”区粘贴这两组密钥，验证方式选“自动”，再点击<b>保存并启用</b>。</li></ol>
+<p class="warn">Secret Key 等同密码，不要发给别人。之后想换回点图案，在设置网页把验证方式改成“点图案”就好。</p></details>
+<details><summary>想用电脑的命令行部署</summary><p>GitHub 项目页的说明里有命令行和 Fork 的部署方式。</p></details></div></article>
+</div></section>
+
+<section class="band" id="daily"><div class="in">
+<h2>日常使用：直接在话题里回复</h2>
+<p>以 <code>/</code> 开头的文字都不会发给客户，打错指令也一样。指令只有群组管理员能用。</p>
+<div class="two">
+<div><h3>在客户的话题里</h3><table><tbody>
+<tr><td><code>/help</code></td><td>显示菜单和快捷按钮</td></tr>
+<tr><td><code>/who</code></td><td>查看用户信息</td></tr>
+<tr><td><code>/note 内容</code></td><td>写内部备注</td></tr>
+<tr><td><code>/notes</code></td><td>查看备注</td></tr>
+<tr><td><code>/ban</code> <code>/unban</code></td><td>封禁、解除封禁</td></tr>
+<tr><td><code>/del</code></td><td>回复一条客服消息并输入，从两边一起删除</td></tr>
+<tr><td><code>/close</code> <code>/open</code></td><td>结束对话并通知客户、重新开启；客户再发消息也会自动开启</td></tr>
+<tr><td><code>/trust</code></td><td>设为信任，免验证，也不限发送速度</td></tr>
+<tr><td><code>/clearverify</code></td><td>要求重新验证，并取消信任</td></tr>
+<tr><td><code>/clear</code></td><td>按下确认后，删除并重建话题，也会尽量撤回客户端近期的客服回复。备注会保留。</td></tr></tbody></table></div>
+<div><h3>管理员私聊 Bot</h3><table><tbody>
+<tr><td><code>/who UID</code></td><td>查询任何用户</td></tr>
+<tr><td><code>/ban UID</code> <code>/unban UID</code></td><td>封禁、解除封禁</td></tr>
+<tr><td><code>/trust UID</code></td><td>设为信任</td></tr>
+<tr><td><code>/send UID 消息</code></td><td>主动发消息给用户</td></tr>
+<tr><td><code>/stats</code></td><td>查看统计</td></tr>
+<tr><td><code>/cleanup</code></td><td>清理已删除的话题</td></tr></tbody></table>
+<p>UID 是客户的 Telegram 数字 ID，话题名称的括号里就有。</p></div>
+</div>
+<div class="figs"><figure><img src="verify.png" alt="客户点对图案，先前的消息自动补发" width="440" height="307" loading="lazy"><figcaption>客户点对图案，先前的消息自动补发</figcaption></figure><figure><img src="card.png" alt="用户信息卡和快捷按钮" width="440" height="483" loading="lazy"><figcaption>用户信息卡和快捷按钮</figcaption></figure><figure><img src="notes.png" alt="内部备注，客户看不到" width="440" height="355" loading="lazy"><figcaption>内部备注，客户看不到</figcaption></figure></div>
+<p><small>以上为示意画面，人名、ID 和验证码都是虚构的。</small></p>
+<p class="warn">没有设置客服名单时，群组里的所有成员都能回复客户，不限管理员，所以请只邀请客服人员。也请关闭“匿名管理员”，否则你的消息不会转给客户。</p>
+</div></section>
+
+<section class="band tint" id="edit"><div class="in">
+<h2>发错消息？编辑或用 /del 撤回</h2>
+<div class="two">
+<div><h3>更正内容：直接编辑</h3><p>30 天内可同步文字、图片和图片说明，在原消息上更新。视频、文件等更换附件或清空说明时，可能另发新消息，原附件也可能保留。</p></div>
+<div><h3>整条撤回：回复并输入 /del</h3><p>对发错的那条消息点“回复”，输入 <code>/del</code> 发送，客户端和话题会一起删除。限 48 小时内的消息，而且只有群组管理员能用。</p></div>
+</div>
+<div class="figs"><figure><img src="del.png" alt="回复要撤回的消息并输入 /del，两边的原消息会一起消失" width="440" height="251" loading="lazy"><figcaption>回复要撤回的消息并输入 /del，两边的原消息会一起消失</figcaption></figure><figure><img src="clear.png" alt="清空前会再确认一次" width="440" height="279" loading="lazy"><figcaption>清空前会再确认一次</figcaption></figure></div>
+<p class="warn">不要直接用 Telegram 的删除功能。那只会从群组消失，<b>客户仍然看得到</b>。另外，客户可能在你更正前就已经看过了。</p>
+<table class="stack"><thead><tr><th>谁做了什么</th><th>结果</th></tr></thead><tbody>
+<tr><td><b>客服编辑回复</b></td><td>客户那边同步更新</td></tr>
+<tr><td><b>客服用 /del</b></td><td>两边都删除</td></tr>
+<tr><td><b>客服直接删除</b></td><td>只有群组里消失，客户仍看得到</td></tr>
+<tr><td><b>客户编辑消息</b></td><td>话题同步更新，看不到原本的内容</td></tr>
+<tr><td><b>客户删除消息</b></td><td>话题里仍会保留</td></tr></tbody></table>
+<p>直接删除无法同步，是因为 Telegram 不会通知 Bot 消息被删除。</p>
+</div></section>
+
+<section class="band" id="safe"><div class="in">
+<h2>保护后台：密码之后，再验证 Telegram 账号</h2>
+<p>这是选用功能。设置后，只有名单上的 Telegram 账号拿得到第二步的一次性码，可以填多人。</p>
+<ol><li>先完成部署并启用，私聊 Bot 发送 <code>/myid</code>，记下自己的数字 ID。</li>
+<li>到 Cloudflare 的 Worker 设置，在 <b>Variables and Secrets</b> 新增 <code>SETUP_ADMIN_IDS</code>，填入 ID。多人用英文逗号分隔。</li>
+<li>登录时先输入管理密码，再私聊 Bot 发送 <code>/admin</code>，把整段一次性码粘贴回网页。</li></ol>
+<div class="figs"><figure><img src="password-step.svg" alt="第一步：先输入管理密码" width="760" height="470" loading="lazy"><figcaption>第一步：先输入管理密码</figcaption></figure><figure><img src="second-step.svg" alt="第二步：从获准的 Telegram 账号获取一次性验证码" width="760" height="470" loading="lazy"><figcaption>第二步：从获准的 Telegram 账号获取一次性验证码</figcaption></figure><figure><img src="code.png" alt="只有名单上的账号拿得到" width="440" height="207" loading="lazy"><figcaption>只有名单上的账号拿得到</figcaption></figure><figure><img src="maintenance.png" alt="设置网页最下方的“维护与停用”" width="488" height="415" loading="lazy"><figcaption>设置网页最下方的“维护与停用”</figcaption></figure></div>
+<p class="warn">另外可以设 <code>SUPPORT_STAFF_IDS</code>，只让名单上的客服回复客户。这不会隐藏群组内容，看得到话题的人仍看得到对话。</p>
+<p>忘记密码、换手机、重置、暂停和完整删除，请看<a href="operations.html">管理与恢复手册</a>。</p>
+</div></section>
+
+<section class="band tint" id="fix"><div class="in">
+<h2>疑难解答</h2>
+<p>先打开 Bot 的网址并登录。“当前状态”里有 ❌ 的项目，通常就是原因。</p>
+<details open><summary>客户发了消息，群组却没有新话题</summary><p>确认群组已启用话题、Bot 是管理员且有“管理话题”权限，并检查群组 ID。启用话题后群组 ID 可能会改变，请重新发送 <code>/id</code> 获取。</p></details>
+<details><summary>发送 /id 没有反应</summary><p>要先在设置网页点一次“保存并启用”。</p></details>
+<details><summary>Turnstile 验证页没有出现验证组件</summary><p>检查 Turnstile 的主机名是否和 Bot 域名一致，以及 Site Key 是否正确。也可以在设置网页把验证方式改成“点图案”。</p></details>
+<details><summary>忘记管理密码</summary><p>到 Cloudflare 的 Worker 设置，在 <b>Variables and Secrets</b> 重新设置 <code>ADMIN_KEY</code>。被锁定时，改密码不会提前解锁，请等倒计时结束。</p></details>
+<details><summary>私聊 Bot 却看到管理员控制台</summary><p>群组管理员发送指令时会看到管理菜单。请换一个非管理员账号测试。</p></details>
+<details><summary>Bot Token 泄露</summary><p>到 @BotFather 发送 <code>/revoke</code> 换一组新的，更新 Cloudflare 里的 <code>BOT_TOKEN</code>，再到设置网页点一次“保存并启用”。</p></details>
+<details><summary>还是找不到原因</summary><p>在 Cloudflare 打开这个 Worker 的日志（Logs），再发一次消息，就能看到错误原因。</p></details>
+</div></section>
+
+<section class="band" id="limits"><div class="in">
+<h2>免费方案够多数小店使用</h2>
+<div class="nums"><div><b>20 条</b>每分钟，Bot 在同一群组的发送上限（Telegram 规定）</div><div><b>约 6,000 条</b>每天，双向消息合计（估算）</div><div><b>约 330 位</b>每天可新增的客户（估算）</div></div>
+<p>两项额度分开估算，实际用量会随验证、相册和重发次数而变化。</p>
+<p>每天的数字是估算，未经压力测试：消息以 Durable Objects 每天可写入 100,000 行、每条约 15 行计算；新客户以 KV 每天 1,000 次写入、每位约 3 次计算。额度由整个 Cloudflare 账号共用。最先碰到的通常是每分钟 20 条：所有客户的消息合计超过时，Bot 会等待，并在几分钟内自动补发；仍发不出去，才会请客户稍后再试。</p>
+<ul><li>消息编号的对应记录保留 30 天，到期自动删除。更早的消息无法再同步编辑和回复。</li><li>更换客服群组后，客户下次发消息时会在新群组创建新话题，旧对话不会搬过去。</li><li>消息经由 Telegram 发送并留在客服群组。客户的 Telegram ID、语言、加入时间、验证与封禁状态、消息编号及备注，存在你自己的 Cloudflare 账号。请按当地法规告知客户。</li></ul>
+<p>额度来源：<a href="https://developers.cloudflare.com/durable-objects/platform/pricing/">Durable Objects</a>、<a href="https://developers.cloudflare.com/kv/platform/pricing/">Workers KV</a>、<a href="https://core.telegram.org/bots/faq">Telegram Bot FAQ</a>，2026 年 12 月查询。</p>
+</div></section>
+</main>
+<footer class="band"><div class="in"><p>tg-topicbridge 以 MIT 许可开源，可自由使用和修改。这是独立项目，与 Telegram、Cloudflare 没有隶属关系。</p></div></footer>
+
+<script type="application/json" id="demo-text">{"from":"From 小美 (123456789)","shop":"小店客服","today":"今天","hi":"欢迎！请直接留言，客服会尽快回复您。","ask":"你好，我的订单到哪了？","ans":"您好，今天下午会送达。","banned":"你已被封禁，暂时无法与客服对话。","unknown":"未知的指令，此消息未转给客户。输入 /help 查看可用指令。","noted":"📝 备注已记录。","usage":"用法：/note \u003c内容>","notes":"📝 备注（共 {n} 条）","empty":"目前没有备注。","ban":"🚫 已封禁：{uid}","unban":"✅ 已解除封禁：{uid}","closed":"本次对话已结束，谢谢您。之后有需要，直接发消息就会重新开启。","close":"🏁 已结束对话。客户再发消息时会自动重新开启。","help":"演示可用：","only":"这个指令在实际的 Bot 才能使用。"}</script>
+<script src="../assets/demo.js"></script>
+</body>
+</html>

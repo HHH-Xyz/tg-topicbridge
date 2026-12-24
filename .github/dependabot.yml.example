@@ -1,0 +1,26 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "09:00"
+      timezone: Asia/Taipei
+    ignore:
+      # Miniflare 5 改了 API，升級時要一併修改測試
+      - dependency-name: miniflare
+        update-types: [version-update:semver-major]
+    groups:
+      dev:
+        patterns: ['*']
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "09:00"
+      timezone: Asia/Taipei
+    groups:
+      actions:
+        patterns: ['*']

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="210" viewBox="0 0 1080 210">
+<title>TopicBridge</title>
+<defs>
+<pattern id="grid" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#006b76" opacity=".22"/></pattern>
+<radialGradient id="glow"><stop stop-color="#006b76" stop-opacity=".13"/><stop offset="1" stop-color="#006b76" stop-opacity="0"/></radialGradient>
+</defs>
+<rect width="1080" height="210" rx="21" fill="#f1fafb"/>
+<rect width="1080" height="210" rx="21" fill="url(#grid)"/>
+<ellipse cx="825" cy="105" rx="250" ry="105" fill="url(#glow)"/>
+<g stroke="#006b76" fill="none" stroke-width="4" stroke-linejoin="round" transform="translate(52 52) scale(3.2)" style="stroke-width:1.55">
+<path d="M2 25V7h30v18h-4a11 11 0 0 0-22 0Z M2 17Q17-3 32 17M2 11h30"/>
+</g>
+<text x="188" y="130" font-family="Arial,Helvetica,sans-serif" font-size="76" font-weight="700" letter-spacing="-3" fill="#102235">Topic<tspan fill="#006b76">Bridge</tspan></text>
+<g fill="none" stroke="#006b76" stroke-width="2.5" stroke-linejoin="round">
+<path d="M674 78h73v46h-45l-18 14v-14h-10z M689 94h42m-42 13h24"/>
+<path opacity=".65" d="M747 104h192m-126 0q24 0 24-24V69q0-23 24-23h78m-126 58q24 0 24 24v11q0 23 24 23h78"/>
+<circle cx="813" cy="104" r="6" fill="#006b76"/>
+<g transform="translate(936 46)"><rect x="0" y="-19" width="88" height="38" rx="9" fill="#f1fafb"/><path d="M17-9l-4 18m13-18-4 18M10-4h19M9 4h19M40-4h34M40 4h23"/></g><g transform="translate(936 104)"><rect x="0" y="-19" width="88" height="38" rx="9" fill="#f1fafb"/><path d="M17-9l-4 18m13-18-4 18M10-4h19M9 4h19M40-4h34M40 4h23"/></g><g transform="translate(936 162)"><rect x="0" y="-19" width="88" height="38" rx="9" fill="#f1fafb"/><path d="M17-9l-4 18m13-18-4 18M10-4h19M9 4h19M40-4h34M40 4h23"/></g>
+</g></svg>
